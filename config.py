@@ -3,7 +3,8 @@ Configuration file for TinyBERT Topic Classification
 """
 
 # Data paths
-DATA_FILE = "data/training_news-topic.xlsx"
+# Using augmented data (CSV format is faster to load)
+DATA_FILE = "data/training_news-topic_augmented.csv"  # Augmented dataset with 23,457 samples
 OUTPUT_DIR = "outputs"
 
 # Model configuration

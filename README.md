@@ -13,7 +13,9 @@
 ```
 project/
 ├── data/
-│   └── training_news-topic.xlsx    # 训练数据 (20,000 条)
+│   ├── training_news-topic.xlsx              # 原始训练数据 (20,000 条)
+│   ├── training_news-topic_augmented.xlsx   # 增强后的训练数据 (23,457 条)
+│   └── training_news-topic_augmented.csv    # 增强后的训练数据 CSV 格式
 ├── outputs/                         # 训练输出目录
 │   ├── best_model.pt               # 最佳模型 (验证准确率最高)
 │   ├── optimized_model.pt          # 优化版模型 (用于生产部署)
@@ -30,6 +32,7 @@ project/
 ├── deploy.py                       # CPU 部署类 (NewsClassifierCPU)
 ├── api.py                          # FastAPI REST API
 ├── make_optimized_model.py         # 生成优化模型脚本
+├── data_augmentation.ipynb         # 数据增强 notebook
 ├── requirements.txt                # 依赖包
 └── README.md                       # 项目文档
 ```
@@ -55,15 +58,33 @@ python train.py
 - 训练轮数: 5
 - 最大序列长度: 128
 - 优化器: AdamW with warmup
-- 训练设备: NVIDIA RTX 4090
-- 训练时间: 约 10 分钟
+- 训练设备: NVIDIA RTX 5090
+- 训练时间: 约 2 分钟
 
 **数据集**：
-- 总样本数: 20,000 条
-- 训练集: 18,000 (90%)
-- 验证集: 2,000 (10%)
+- 使用增强后的数据集 (23,457 条)
+  - 原始数据: 20,000 条
+  - Identity Mapping: 360 条 (每个 label 20 条)
+  - 企业名与标题随机组合: 2,150 条
+  - 过采样: 947 条
+- 训练集: 约 21,111 (90%)
+- 验证集: 约 2,346 (10%)
+- 标签不平衡比例: 从 17.4:1 降低到 7.8:1
 
-### 3. 评估模型
+### 3. 数据增强 (可选)
+
+项目已包含增强后的数据集。如果需要重新生成或调整增强策略，可以运行：
+
+```bash
+jupyter notebook data_augmentation.ipynb
+```
+
+**数据增强策略**：
+1. **Identity Mapping**: 每个 label 添加 20 条恒等映射样本（共 360 条）
+2. **企业名与标题随机组合**: 从原数据提取企业名和标题，随机重组（约 2,150 条）
+3. **过采样**: 对少数类进行过采样，平衡数据分布（约 947 条）
+
+### 4. 评估模型
 
 ```bash
 python evaluate.py
@@ -76,7 +97,7 @@ python evaluate.py
 - 置信度分析
 - 错误分类样本
 
-### 4. 生成优化模型（生产部署前）
+### 5. 生成优化模型（生产部署前）
 
 ```bash
 python make_optimized_model.py
@@ -87,7 +108,7 @@ python make_optimized_model.py
 - 优化后: 54.79 MB (仅模型权重)
 - 压缩比: 66.51%
 
-### 5. 测试 CPU 部署
+### 6. 测试 CPU 部署
 
 ```bash
 python deploy.py
@@ -99,7 +120,7 @@ python deploy.py
 - 推理速度测试
 - 模型大小验证
 
-### 6. 启动 REST API
+### 7. 启动 REST API
 
 ```bash
 python api.py

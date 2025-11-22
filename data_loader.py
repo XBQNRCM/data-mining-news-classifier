@@ -48,16 +48,23 @@ class NewsDataset(Dataset):
 
 def load_data(data_file):
     """
-    Load data from Excel file
+    Load data from Excel or CSV file
     
     Args:
-        data_file: Path to the Excel file
+        data_file: Path to the Excel or CSV file
         
     Returns:
         DataFrame with doc_id, news_title, and topic columns
     """
     print(f"Loading data from {data_file}...")
-    df = pd.read_excel(data_file)
+    
+    # Auto-detect file format and load accordingly
+    if data_file.endswith('.csv'):
+        df = pd.read_csv(data_file, encoding='utf-8-sig')
+    elif data_file.endswith('.xlsx') or data_file.endswith('.xls'):
+        df = pd.read_excel(data_file)
+    else:
+        raise ValueError(f"Unsupported file format: {data_file}. Please use .csv or .xlsx")
     
     # Display basic information
     print(f"Total samples: {len(df)}")

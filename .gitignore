@@ -35,10 +35,6 @@ ENV/
 *~
 .DS_Store
 
-# Jupyter Notebook
-.ipynb_checkpoints
-*.ipynb
-
 # Model files (too large for git)
 outputs/best_model.pt
 outputs/final_model.pt
